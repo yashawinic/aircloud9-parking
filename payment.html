@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Payment</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right,#8fb9d6,#7faac8);
+}
+
+.container {
+    max-width: 600px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+/* Booking summary */
+.summary p {
+    display:flex;
+    justify-content:space-between;
+    margin:5px 0;
+}
+
+/* Payment options */
+.method {
+    border:1px solid #ccc;
+    padding:10px;
+    margin-top:10px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.active {
+    border:2px solid #2c3e94;
+}
+
+/* Inputs */
+input {
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+}
+
+/* Buttons */
+button {
+    width:100%;
+    padding:12px;
+    margin-top:20px;
+    background:#2c3e94;
+    color:white;
+    border:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h3>Booking Summary</h3>
+
+<div class="summary">
+<p><span>Airport</span><span id="airport"></span></p>
+<p><span>Terminal</span><span id="terminal"></span></p>
+<p><span>Slot</span><span id="slot"></span></p>
+<p><span>Duration</span><span id="duration"></span></p>
+<p><span>Departure</span><span id="time"></span></p>
+<p><b>Total</b><b>₹<span id="price"></span></b></p>
+</div>
+
+<hr>
+
+<h3>Payment Method</h3>
+
+<div class="method active" onclick="selectMethod(this,'card')">
+Credit / Debit Card
+</div>
+
+<div class="method" onclick="selectMethod(this,'upi')">
+UPI Payment
+</div>
+
+<div class="method" onclick="selectMethod(this,'wallet')">
+Digital Wallet
+</div>
+
+<div id="paymentFields"></div>
+
+<button onclick="pay()">Pay & Confirm</button>
+
+</div>
+
+<script>
+const price = localStorage.getItem("price");
+
+airport.innerText = localStorage.getItem("airport");
+terminal.innerText = localStorage.getItem("terminal");
+slot.innerText = localStorage.getItem("slot");
+duration.innerText = localStorage.getItem("duration");
+time.innerText = localStorage.getItem("time");
+document.getElementById("price").innerText = price;
+
+function selectMethod(el,type){
+document.querySelectorAll(".method").forEach(m=>m.classList.remove("active"));
+el.classList.add("active");
+
+let html="";
+
+if(type==="card"){
+html=`
+<input placeholder="Card Number">
+<input placeholder="Expiry Date">
+<input placeholder="CVV">
+<input placeholder="Cardholder Name">
+`;
+}
+
+if(type==="upi"){
+html=`
+<input placeholder="Enter UPI ID">
+`;
+}
+
+if(type==="wallet"){
+html=`
+<div class="method">Paytm</div>
+<div class="method">PhonePe</div>
+<div class="method">Google Pay</div>
+`;
+}
+
+document.getElementById("paymentFields").innerHTML=html;
+}
+
+function pay(){
+window.location.href="slot-confirm.html";
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Book Parking Slot</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right,#8fb9d6,#7faac8);
+}
+
+.container {
+    max-width: 700px;
+    margin: 50px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+label {
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #2c3e94;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background:#1f2f80;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Book Parking Slot</h2>
+
+<div class="grid">
+
+<div>
+<label>Airport</label>
+<select id="airport">
+<option>USA</option>
+<option>Chennai</option>
+</select>
+</div>
+
+<div>
+<label>Airline</label>
+<input type="text" id="airline">
+</div>
+
+<div>
+<label>Flight Number</label>
+<input type="text" id="flight">
+</div>
+
+<div>
+<label>Terminal</label>
+<select id="terminal">
+<option>Terminal 1</option>
+<option>Terminal 2</option>
+<option>Terminal 3</option>
+</select>
+</div>
+
+<div>
+<label>Duration</label>
+<select id="duration">
+<option>2 Hours</option>
+<option>4 Hours</option>
+<option>6 Hours</option>
+<option>8 Hours</option>
+</select>
+</div>
+
+<div>
+<label>Date</label>
+<input type="date" id="date">
+</div>
+
+<div>
+<label>Departure Time</label>
+<input type="time" id="time">
+</div>
+
+</div>
+
+<button onclick="goNext()">Find Best Slot</button>
+
+</div>
+
+
+<script>
+async function goNext(){
+    try {
+        const airport = document.getElementById("airport").value;
+        const terminal = document.getElementById("terminal").value;
+        const duration = document.getElementById("duration").value;
+        const time = document.getElementById("time").value;
+
+        const data = {
+            price: 300,
+            distance: airport === "USA" ? 5 : 2,
+            demand: terminal === "Terminal 1" ? 80 : 50,
+            covered: 1,
+            ev: 0,
+            quick_exit: duration.includes("2") ? 1 : 0
+        };
+
+        console.log("Sending to ML:", data);
+
+        const response = await fetch("http://13.127.134.140:5000/predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        if (!response.ok) {
+            throw new Error("ML API error");
+        }
+
+        const result = await response.json();
+
+        console.log("ML Result:", result);
+
+        // ✅ FIXED LINE
+        localStorage.setItem("ml_result", result.recommended);
+
+        localStorage.setItem("airport", airport);
+        localStorage.setItem("terminal", terminal);
+        localStorage.setItem("duration", duration);
+        localStorage.setItem("time", time);
+
+        window.location.href = "slot-result.html";
+
+    } catch (err) {
+        console.error(err);
+        alert("❌ Error: ML server not running or connection failed");
+    }
+}
+</script>
+
+
+</body>
+</html>

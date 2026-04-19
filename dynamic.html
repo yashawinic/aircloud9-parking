@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dynamic Pricing</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body style="margin:0; display:flex; font-family:Arial; background:#eef3ff;">
+
+<!-- 🔵 SIDEBAR -->
+<div style="width:220px; background:#2f6fed; color:white; height:100vh; padding:20px;">
+  <h2>Dashboard</h2>
+
+  <p><a href="dashboard.html" style="color:white;">Dashboard</a></p>
+  <p><a href="monitoring.html" style="color:white;">Monitoring</a></p>
+  <p><a href="analytics.html" style="color:white;">Analytics</a></p>
+  <p><a href="incidents.html" style="color:white;">Incidents</a></p>
+  <p><a href="slot.html" style="color:white;">Slot Recommendation</a></p>
+  <p><a href="dynamic.html" style="color:white;">Dynamic Pricing</a></p>
+  <p><a href="settings.html" style="color:white;">Settings</a></p>
+</div>
+
+<!-- 🟢 MAIN -->
+<div style="flex:1; padding:30px;">
+
+<h1>Dynamic Pricing</h1>
+<p style="color:gray;">Optimize parking rates based on demand</p>
+
+<!-- 🔥 TOP CARDS -->
+<div style="display:flex; gap:20px; margin-bottom:20px;">
+  <div class="card">Base Price<br><b>$10/hr</b></div>
+  <div class="card">Avg Occupancy<br><b>80%</b></div>
+  <div class="card">Revenue Today<br><b>$49.3K</b></div>
+  <div class="card">Demand Trend<br><b>+12%</b></div>
+</div>
+
+<!-- 📊 GRAPHS -->
+<div style="display:flex; gap:20px; margin-bottom:20px;">
+  <div class="card chart">
+    <h3>Forecast vs Actual</h3>
+    <canvas id="chart1"></canvas>
+  </div>
+
+  <div class="card chart">
+    <h3>Utilization vs Price</h3>
+    <canvas id="chart2"></canvas>
+  </div>
+</div>
+
+<div style="display:flex; gap:20px; margin-bottom:20px;">
+  <div class="card chart">
+    <h3>Revenue by Terminal</h3>
+    <canvas id="chart3"></canvas>
+  </div>
+
+  <div class="card chart">
+    <h3>Zone Occupancy</h3>
+    <canvas id="chart4"></canvas>
+  </div>
+</div>
+
+<!-- 🎯 CONTROL PANEL -->
+<div class="card">
+
+  <h3>Pricing Control Panel</h3>
+
+  <div style="display:flex; gap:20px; margin-bottom:15px;">
+    <div>
+      <label>Airport</label><br>
+      <select id="airport">
+        <option>Dubai International</option>
+        <option>Heathrow</option>
+        <option>Chennai</option>
+        <option>USA</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Terminal</label><br>
+      <select id="terminal">
+        <option>Terminal A</option>
+        <option>Terminal B</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Current Rate</label><br>
+      <b>$10/hr</b>
+    </div>
+  </div>
+
+  <!-- 🎚️ SLIDER -->
+  <label>Adjust Price</label>
+  <input type="range" min="-50" max="50" value="5"
+         id="slider"
+         style="width:100%;"
+         oninput="updateRate()">
+
+  <p id="newRate">New Rate: $10.50/hr</p>
+
+  <button onclick="applyRate()">Apply New Rate</button>
+
+</div>
+
+<!-- ⚙️ AUTOMATION -->
+<div class="card" style="margin-top:20px;">
+  <h3>Automation</h3>
+
+  <label>
+    <input type="checkbox"> Enable Auto Pricing
+  </label>
+
+  <!-- ✅ FIXED TEXT (NO SPECIAL CHARACTER) -->
+  <p style="margin-top:10px;">
+    Terminal B occupancy exceeded 90% — price automatically increased
+  </p>
+</div>
+
+</div>
+
+<!-- 🎨 STYLE -->
+<style>
+.card {
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  flex:1;
+  text-align:center;
+}
+
+.chart {
+  height:260px;
+}
+
+button {
+  background:#2f6fed;
+  color:white;
+  padding:10px;
+  border:none;
+  border-radius:5px;
+  margin-top:10px;
+  cursor:pointer;
+}
+</style>
+
+<!-- ⚙️ SCRIPT -->
+<script>
+
+// 📊 CHART 1
+new Chart(document.getElementById("chart1"), {
+  type:"line",
+  data:{
+    labels:["00","03","06","09","12","15","18","21"],
+    datasets:[
+      {label:"Forecast", data:[50,40,60,140,180,170,190,100], borderColor:"blue"},
+      {label:"Actual", data:[55,35,65,150,175,180,185,95], borderColor:"gray"}
+    ]
+  },
+  options:{responsive:true, maintainAspectRatio:false}
+});
+
+// 📊 CHART 2
+new Chart(document.getElementById("chart2"), {
+  type:"line",
+  data:{
+    labels:["$8","$10","$12","$14","$16"],
+    datasets:[{data:[200,180,160,140,100], borderColor:"blue"}]
+  },
+  options:{responsive:true, maintainAspectRatio:false}
+});
+
+// 📊 CHART 3
+new Chart(document.getElementById("chart3"), {
+  type:"bar",
+  data:{
+    labels:["A","B","C","D"],
+    datasets:[{data:[12000,16000,9000,8000], backgroundColor:"blue"}]
+  },
+  options:{responsive:true, maintainAspectRatio:false}
+});
+
+// 📊 CHART 4
+new Chart(document.getElementById("chart4"), {
+  type:"bar",
+  data:{
+    labels:["A","B","C","D"],
+    datasets:[{data:[70,85,60,50], backgroundColor:"orange"}]
+  },
+  options:{responsive:true, maintainAspectRatio:false}
+});
+
+// 🎚️ SLIDER
+function updateRate(){
+  let base = 10;
+  let percent = document.getElementById("slider").value;
+  let newRate = base + (base * percent/100);
+
+  document.getElementById("newRate").innerText =
+    "New Rate: $" + newRate.toFixed(2) + "/hr";
+}
+
+// 💾 APPLY BUTTON
+function applyRate(){
+  alert("New price applied successfully!");
+}
+
+</script>
+
+</body>
+</html>

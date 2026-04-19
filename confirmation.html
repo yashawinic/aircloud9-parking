@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Confirmed</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right,#8fb9d6,#7faac8);
+}
+
+.container {
+    max-width: 600px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.slot-card {
+    background:#eef2ff;
+    padding:15px;
+    border-radius:10px;
+}
+
+.summary p {
+    display:flex;
+    justify-content:space-between;
+}
+
+button {
+    width:100%;
+    padding:12px;
+    margin-top:15px;
+    border:none;
+    border-radius:8px;
+    font-size: 15px;
+}
+
+.primary {
+    background:#2c3e94;
+    color:white;
+}
+
+.secondary {
+    background:#e0e7ff;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Reservation Confirmed</h2>
+
+<div class="slot-card">
+<b>Slot <span id="slot"></span></b><br>
+Premium parking slot<br>
+Distance: 2 min walk<br>
+Covered parking<br>
+CCTV secured
+</div>
+
+<div class="summary">
+<p><span>Reservation ID</span><span id="id"></span></p>
+<p><span>Airport</span><span id="airport"></span></p>
+<p><span>Terminal</span><span id="terminal"></span></p>
+<p><span>Duration</span><span id="duration"></span></p>
+<p><span>Date</span><span id="date"></span></p>
+<p><span>Departure</span><span id="time"></span></p>
+<p><b>Total Paid</b><b>$<span id="price"></span></b></p>
+</div>
+
+<button class="secondary" onclick="downloadPDF()">Download Receipt</button>
+<button class="primary" onclick="goDashboard()">Back to Dashboard</button>
+
+</div>
+
+<script>
+// Load data safely
+document.getElementById("slot").innerText = localStorage.getItem("slot") || "B1";
+document.getElementById("airport").innerText = localStorage.getItem("airport") || "Chennai";
+document.getElementById("terminal").innerText = localStorage.getItem("terminal") || "Terminal 2";
+document.getElementById("duration").innerText = localStorage.getItem("duration") || "4 Hours";
+document.getElementById("time").innerText = localStorage.getItem("time") || "22:00";
+document.getElementById("price").innerText = localStorage.getItem("price") || "25";
+
+// Generate ID + Date
+document.getElementById("id").innerText = "AC" + Math.floor(100000 + Math.random()*900000);
+document.getElementById("date").innerText = new Date().toDateString();
+
+// Navigate to dashboard
+function goDashboard(){
+    window.location.href = "dashboard.html"; // ✅ FIXED (no login redirect)
+}
+
+// Download PDF Receipt
+function downloadPDF(){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    doc.setFontSize(16);
+    doc.text("Parking Reservation Receipt", 20, 20);
+
+    doc.setFontSize(12);
+    doc.text("Reservation ID: " + document.getElementById("id").innerText, 20, 40);
+    doc.text("Slot: " + localStorage.getItem("slot"), 20, 50);
+    doc.text("Airport: " + localStorage.getItem("airport"), 20, 60);
+    doc.text("Terminal: " + localStorage.getItem("terminal"), 20, 70);
+    doc.text("Duration: " + localStorage.getItem("duration"), 20, 80);
+    doc.text("Departure: " + localStorage.getItem("time"), 20, 90);
+    doc.text("Amount Paid: $" + localStorage.getItem("price"), 20, 100);
+
+    doc.save("Parking_Receipt.pdf");
+}
+</script>
+
+</body>
+</html>

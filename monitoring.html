@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Monitoring</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body style="margin:0; display:flex; background:#eef3ff; font-family:Arial;">
+
+<!-- 🔵 SIDEBAR -->
+<div style="width:220px; background:#2f6fed; color:white; height:100vh; padding:20px;">
+  <h2>Dashboard</h2>
+
+  <p><a href="dashboard.html" style="color:white;">Dashboard</a></p>
+  <p><a href="monitoring.html" style="color:white;">Monitoring</a></p>
+  <p><a href="analytics.html" style="color:white;">Analytics</a></p>
+  <p><a href="incidents.html" style="color:white;">Incidents</a></p>
+  <p><a href="slot.html" style="color:white;">Slot Recommendation</a></p>
+  <p><a href="dynamic.html" style="color:white;">Dynamic Pricing</a></p>
+  <p><a href="settings.html" style="color:white;">Settings</a></p>
+</div>
+
+<!-- 🟢 MAIN CONTENT -->
+<div style="flex:1; padding:30px;">
+
+  <h1>Live Monitoring</h1>
+
+  <!-- 📍 CAMERA SELECT -->
+  <div class="card" style="width:300px;">
+    <label>Select Camera:</label><br><br>
+
+    <select onchange="changeCamera(this.value)" style="width:100%; padding:10px;">
+      <option value="Lot A - West Entrance">Lot A - West Entrance</option>
+      <option value="Lot B - East Entrance">Lot B - East Entrance</option>
+      <option value="Lot C - Basement">Lot C - Basement</option>
+      <option value="Lot D - VIP Area">Lot D - VIP Area</option>
+    </select>
+  </div>
+
+  <!-- 🎥 VIDEO BOX -->
+  <div style="
+    margin-top:20px;
+    height:300px;
+    background:linear-gradient(135deg, #2f6fed, #4f8dfd);
+    border-radius:12px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    position:relative;
+  ">
+
+    <!-- VIDEO ICON -->
+    <div style="
+      width:60px;
+      height:60px;
+      border:2px solid white;
+      border-radius:8px;
+      position:relative;
+    ">
+      <div style="
+        position:absolute;
+        right:-15px;
+        top:15px;
+        width:0;
+        height:0;
+        border-top:10px solid transparent;
+        border-bottom:10px solid transparent;
+        border-left:15px solid white;
+      "></div>
+    </div>
+
+    <!-- CAMERA LABEL -->
+    <div id="cameraLabel" style="
+      position:absolute;
+      top:10px;
+      left:10px;
+      background:black;
+      color:white;
+      padding:5px 10px;
+      border-radius:5px;
+      font-size:12px;
+    ">
+      Lot A - West Entrance
+    </div>
+
+    <!-- TIME -->
+    <div id="timeBox" style="
+      position:absolute;
+      bottom:10px;
+      right:10px;
+      background:black;
+      color:white;
+      padding:5px 10px;
+      border-radius:5px;
+      font-size:12px;
+    ">
+      --:--:--
+    </div>
+
+  </div>
+
+  <!-- 📊 STATS -->
+  <div style="display:flex; gap:20px; margin-top:20px;">
+    <div class="card">Occupancy<br><b id="occupancy">85%</b></div>
+    <div class="card">Available Slots<br><b id="slots">32</b></div>
+    <div class="card">Capacity<br><b id="capacity">210</b></div>
+  </div>
+
+</div>
+
+<!-- 🔥 SCRIPT -->
+<script>
+
+// 📊 DATA FOR EACH LOT
+const parkingData = {
+  "Lot A - West Entrance": { occupancy: 85, slots: 32, capacity: 210 },
+  "Lot B - East Entrance": { occupancy: 70, slots: 50, capacity: 300 },
+  "Lot C - Basement": { occupancy: 60, slots: 80, capacity: 400 },
+  "Lot D - VIP Area": { occupancy: 40, slots: 120, capacity: 200 }
+};
+
+// 🔄 CHANGE CAMERA + UPDATE DATA
+function changeCamera(value) {
+
+  // Update camera label
+  document.getElementById("cameraLabel").innerText = value;
+
+  // Get data
+  const data = parkingData[value];
+
+  // Update stats
+  document.getElementById("occupancy").innerText = data.occupancy + "%";
+  document.getElementById("slots").innerText = data.slots;
+  document.getElementById("capacity").innerText = data.capacity;
+}
+
+// ⏱ LIVE TIME
+setInterval(() => {
+  const now = new Date();
+  document.getElementById("timeBox").innerText = now.toLocaleTimeString();
+}, 1000);
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Settings</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body style="margin:0; display:flex; background:#eef3ff; font-family:Arial;">
+
+<!-- 🔵 SIDEBAR -->
+<div style="width:220px; background:#2f6fed; color:white; height:100vh; padding:20px;">
+  <h2>Dashboard</h2>
+
+  <p><a href="dashboard.html" style="color:white;">Dashboard</a></p>
+  <p><a href="monitoring.html" style="color:white;">Monitoring</a></p>
+  <p><a href="analytics.html" style="color:white;">Analytics</a></p>
+  <p><a href="incidents.html" style="color:white;">Incidents</a></p>
+  <p><a href="slot.html" style="color:white;">Slot Recommendation</a></p>
+  <p><a href="dynamic.html" style="color:white;">Dynamic Pricing</a></p>
+  <p><a href="settings.html" style="color:white;">Settings</a></p>
+</div>
+
+<!-- 🟢 MAIN -->
+<div style="flex:1; padding:30px; max-width:1100px; margin:auto;">
+
+  <h1>Settings</h1>
+  <p style="color:gray;">Manage your account and system preferences</p>
+
+  <!-- 🔘 TABS -->
+  <div style="margin:20px 0;">
+    <button class="tab active" onclick="showTab('profile')">Profile</button>
+    <button class="tab" onclick="showTab('system')">System Config</button>
+    <button class="tab" onclick="showTab('security')">Security</button>
+  </div>
+
+  <!-- 📋 PROFILE TAB -->
+  <div id="profileTab" class="tab-content">
+
+    <div class="card">
+      <h3>Profile Information</h3>
+
+      <label>Full Name</label>
+      <input id="name">
+
+      <label>Role</label>
+      <input id="role">
+
+      <label>Email</label>
+      <input id="email">
+
+      <label>Phone</label>
+      <input id="phone" placeholder="+1 555-123-4567">
+
+      <button onclick="saveChanges()">Save Changes</button>
+    </div>
+
+  </div>
+
+  <!-- ⚙️ SYSTEM TAB -->
+  <div id="systemTab" class="tab-content" style="display:none;">
+    <div class="card">
+      <h3>System Configuration</h3>
+      <p>Parking system settings can be configured here.</p>
+    </div>
+  </div>
+
+  <!-- 🔐 SECURITY TAB -->
+  <div id="securityTab" class="tab-content" style="display:none;">
+    <div class="card">
+      <h3>Security</h3>
+      <p>Password & authentication settings.</p>
+      <button onclick="logout()" style="background:red;">Logout</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 🎨 STYLE -->
+<style>
+
+.tab {
+  padding:8px 15px;
+  border:none;
+  border-radius:20px;
+  margin-right:10px;
+  background:#ddd;
+  cursor:pointer;
+}
+
+.active {
+  background:#2f6fed;
+  color:white;
+}
+
+.card {
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+  margin-top:10px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+
+input {
+  padding:10px;
+  border-radius:5px;
+  border:1px solid #ccc;
+}
+
+button {
+  margin-top:10px;
+  padding:10px;
+  border:none;
+  border-radius:5px;
+  background:#2f6fed;
+  color:white;
+  cursor:pointer;
+}
+
+</style>
+
+<!-- ⚙️ SCRIPT -->
+<script>
+
+// LOAD USER
+let user = JSON.parse(localStorage.getItem("user"));
+
+if (!user) {
+  window.location.href = "index.html";
+}
+
+// FILL DATA
+document.getElementById("name").value = user.name;
+document.getElementById("email").value = user.email;
+document.getElementById("role").value = user.role;
+document.getElementById("phone").value = user.phone || "";
+
+// SAVE
+function saveChanges() {
+
+  let updatedUser = {
+    name: document.getElementById("name").value,
+    email: document.getElementById("email").value,
+    role: document.getElementById("role").value,
+    phone: document.getElementById("phone").value
+  };
+
+  localStorage.setItem("user", JSON.stringify(updatedUser));
+
+  alert("Changes saved successfully!");
+}
+
+// LOGOUT
+function logout() {
+  localStorage.removeItem("user");
+  window.location.href = "index.html";
+}
+
+// TAB SWITCH
+function showTab(tab) {
+
+  document.getElementById("profileTab").style.display = "none";
+  document.getElementById("systemTab").style.display = "none";
+  document.getElementById("securityTab").style.display = "none";
+
+  document.getElementById(tab + "Tab").style.display = "block";
+
+  document.querySelectorAll(".tab").forEach(btn => btn.classList.remove("active"));
+  event.target.classList.add("active");
+}
+
+</script>
+
+</body>
+</html>

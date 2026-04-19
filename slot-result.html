@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Slot Result</title>
+
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(to right,#7da7c7,#8fb3cf);
+}
+.card {
+  width: 420px;
+  margin: 60px auto;
+  background: #fff;
+  padding: 25px;
+  border-radius: 10px;
+}
+.slot {
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 8px;
+  background: #f1f3f8;
+  cursor: pointer;
+}
+.active {
+  border: 2px solid blue;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  background: #2f3e8f;
+  color: white;
+  border: none;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+<h3 id="title">Recommended Slot</h3>
+
+<div id="slots"></div>
+
+<button onclick="goNext()">Reserve Slot</button>
+</div>
+
+<script>
+
+
+const airport = localStorage.getItem("airport");
+const terminal = localStorage.getItem("terminal");
+const duration = localStorage.getItem("duration");
+console.log("Duration:", duration);
+console.log("Terminal:", terminal);
+
+// Define slots
+const slots = [
+    {name: "B1", price: 450, distance: 2, covered: 1, ev: 0},
+    {name: "C3", price: 500, distance: 4, covered: 0, ev: 0},
+    {name: "A2", price: 650, distance: 3, covered: 0, ev: 1}
+];
+
+// Smart scoring function
+function score(slot){
+    let score = 0;
+
+    // Price (reduced)
+    score += (700 - slot.price) * 0.3;
+
+    // Distance (strong)
+    score += (10 - slot.distance) * 40;
+
+    // Covered bonus
+    if(slot.covered) score += 30;
+
+    // EV strong for long duration
+    if(slot.ev && duration === "6 Hours") score += 250;
+
+    // Terminal preference
+    if(terminal === "Terminal 1" && slot.distance <= 3) score += 50;
+
+    return score;
+}
+
+// Find best slot
+const mlResult = parseInt(localStorage.getItem("ml_result"));
+
+let bestSlot = slots[mlResult] || slots[0];
+let bestScore = score(slots[0]);
+
+for(let s of slots){
+    let sScore = score(s);
+    if(sScore > bestScore){
+        bestScore = sScore;
+        bestSlot = s;
+    }
+}
+
+console.log("Best Slot:", bestSlot);
+
+// Render UI
+document.querySelector(".card").innerHTML = `
+<h3>Recommended Slot</h3>
+
+<div class="slot active">
+<b>${bestSlot.name} (Best)</b><br>
+Smart Recommended<br>
+<div style="margin-top:8px;">
+${getReasons(bestSlot).map(r => `<div>${r}</div>`).join("")}
+</div>
+<b style="float:right">$${bestSlot.price}</b>
+</div>
+
+<h4>Alternatives</h4>
+
+${slots.map(s => `
+<div class="slot">
+<b>${s.name}</b><br>
+Distance: ${s.distance} min walk<br>
+${s.covered ? "Covered + CCTV" : ""}
+${s.ev ? "EV Charging" : ""}
+<b style="float:right">$${s.price}</b>
+</div>
+`).join("")}
+
+<button onclick="goNext()">Reserve Slot</button>
+`;
+
+function goNext(){
+    localStorage.setItem("slot", bestSlot.name);
+    localStorage.setItem("price", bestSlot.price);
+    window.location.href = "slot-confirm.html";
+}
+
+function getReasons(slot){
+    const reasons = [];
+
+    if(slot.price <= 500) reasons.push(" Budget friendly");
+    if(slot.distance <= 2) reasons.push(" Very close to terminal");
+    if(slot.distance <= 4) reasons.push("Walkable distance");
+
+    if(slot.covered) reasons.push(" Covered + CCTV safety");
+    if(slot.ev) reasons.push(" EV charging available");
+
+    if(duration === "2 Hours") reasons.push("⏱️ Best for short stay");
+    if(duration === "6 Hours") reasons.push("🕒 Good for long stay");
+
+    if(terminal === "Terminal 1" && slot.distance <= 3){
+        reasons.push("✈️ Near your terminal");
+    }
+
+    return reasons;
+}
+
+</script>
+
+
+</body>
+</html>

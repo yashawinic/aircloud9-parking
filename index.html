@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AIRCLOUD9 Login</title>
+<meta charset="UTF-8">
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(to right,#8fb9d6,#7faac8);
+}
+
+.login-box {
+    width: 350px;
+    margin: 80px auto;
+    background: #fff;
+    padding: 30px;
+    border-radius: 12px;
+    text-align: center;
+}
+
+.logo {
+    width: 80px;
+    margin-bottom: 10px;
+}
+
+.brand {
+    font-size: 22px;
+    font-weight: bold;
+    color: #1f3c88;
+}
+
+.subtitle {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #2c3e94;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+button:hover {
+    background:#1f2f80;
+}
+
+.register {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.register a {
+    color: #2c3e94;
+    font-weight: bold;
+    text-decoration: none;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="login-box">
+
+<img src="aircloud9.png" class="logo" alt="AIRCLOUD9">
+
+<div class="brand">AIRCLOUD9</div>
+<div class="subtitle">Airport Smart Parking System</div>
+
+<!-- ✅ IMPORTANT: type=email -->
+<input type="email" id="email" placeholder="Enter Email">
+
+<input type="password" id="password" placeholder="Enter Password">
+
+<button onclick="login()">Login</button>
+
+<div class="register">
+Don't have an account? <a href="register.html">Register</a>
+</div>
+
+</div>
+
+<script>
+async function login(){
+
+    const email = document.getElementById("email").value;
+    const password = document.getElementById("password").value;
+
+    if(!email || !password){
+        alert("Please enter email and password");
+        return;
+    }
+
+    try {
+        const res = await fetch("http://13.127.134.140:5000/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email, password })
+        });
+
+        const data = await res.json();
+
+        if(data.message === "Login successful"){
+
+            // store user
+            localStorage.setItem("user", JSON.stringify(data.user));
+
+            alert("Login Successful!");
+            window.location.href = "dashboard.html";
+
+        } else {
+            alert(data.message);
+        }
+
+    } catch (err) {
+        alert("Server error. Make sure backend is running.");
+        console.log(err);
+    }
+}
+</script>
+
+</body>
+</html>

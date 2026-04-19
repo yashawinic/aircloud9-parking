@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Incidents</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body style="margin:0; display:flex; background:#eef3ff; font-family:Arial;">
+
+<!-- 🔵 SIDEBAR -->
+<div style="width:220px; background:#2f6fed; color:white; height:100vh; padding:20px;">
+  <h2>Dashboard</h2>
+
+  <p><a href="dashboard.html" style="color:white;">Dashboard</a></p>
+  <p><a href="monitoring.html" style="color:white;">Monitoring</a></p>
+  <p><a href="analytics.html" style="color:white;">Analytics</a></p>
+  <p><a href="incidents.html" style="color:white;">Incidents</a></p>
+  <p><a href="slot.html" style="color:white;">Slot Recommendation</a></p>
+  <p><a href="dynamic.html" style="color:white;">Dynamic Pricing</a></p>
+  <p><a href="settings.html" style="color:white;">Settings</a></p>
+</div>
+
+<!-- 🟢 MAIN -->
+<div style="flex:1; padding:30px; max-width:1100px; margin:auto;">
+
+  <!-- HEADER -->
+  <h1>Incidents</h1>
+  <p style="color:gray;">Track and manage parking issues</p>
+
+  <!-- 🔽 DROPDOWN FILTER -->
+  <div style="margin:20px 0; display:flex; align-items:center; gap:10px;">
+    <label style="font-weight:bold;">Filter:</label>
+
+    <select onchange="filterIncidents(this.value)" 
+            style="padding:10px; border-radius:8px; border:none; background:white; box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+      <option value="all">All</option>
+      <option value="pending">Pending</option>
+      <option value="resolved">Resolved</option>
+    </select>
+  </div>
+
+  <!-- 🚨 INCIDENT LIST -->
+  <div id="incidentList">
+
+    <!-- INCIDENT -->
+    <div class="incident-card" data-status="resolved">
+      <div>
+        <b>XYZ 4567</b> | Slot A14 | 09:43<br>
+        <span style="color:gray;">Gate opened twice</span>
+      </div>
+
+      <div>
+        <span class="badge resolved">Resolved</span>
+      </div>
+    </div>
+
+    <div class="incident-card" data-status="pending">
+      <div>
+        <b>ABC 1234</b> | Slot B22 | 10:15<br>
+        <span style="color:gray;">Prolonged Parking</span>
+      </div>
+
+      <div>
+        <span class="badge pending">Pending</span>
+        <button onclick="resolveIncident(this)" class="action-btn">Resolve</button>
+      </div>
+    </div>
+
+    <div class="incident-card" data-status="pending">
+      <div>
+        <b>DEF 8901</b> | Slot C07 | 11:22<br>
+        <span style="color:gray;">Unauthorized Exit Attempt</span>
+      </div>
+
+      <div>
+        <span class="badge pending">Pending</span>
+        <button onclick="resolveIncident(this)" class="action-btn">Resolve</button>
+      </div>
+    </div>
+
+    <div class="incident-card" data-status="resolved">
+      <div>
+        <b>GHI 5678</b> | Slot D18 | 12:05<br>
+        <span style="color:gray;">Suspicious Activity</span>
+      </div>
+
+      <div>
+        <span class="badge resolved">Resolved</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- 🎨 STYLES -->
+<style>
+
+.incident-card {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:white;
+  padding:15px;
+  margin-bottom:15px;
+  border-radius:10px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.badge {
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:12px;
+  margin-right:10px;
+}
+
+.pending {
+  background:#2f6fed;
+  color:white;
+}
+
+.resolved {
+  background:gray;
+  color:white;
+}
+
+.action-btn {
+  padding:6px 12px;
+  border:none;
+  border-radius:5px;
+  background:#28a745;
+  color:white;
+  cursor:pointer;
+}
+
+.action-btn:hover {
+  background:#218838;
+}
+
+</style>
+
+<!-- ⚙️ SCRIPT -->
+<script>
+
+// ✅ RESOLVE INCIDENT
+function resolveIncident(btn) {
+  let card = btn.parentElement.parentElement;
+
+  card.setAttribute("data-status", "resolved");
+
+  btn.remove();
+
+  let badge = card.querySelector(".badge");
+  badge.innerText = "Resolved";
+  badge.classList.remove("pending");
+  badge.classList.add("resolved");
+}
+
+// ✅ FILTER INCIDENTS
+function filterIncidents(type) {
+  let cards = document.querySelectorAll(".incident-card");
+
+  cards.forEach(card => {
+    let status = card.getAttribute("data-status");
+
+    if (type === "all" || type === status) {
+      card.style.display = "flex";
+    } else {
+      card.style.display = "none";
+    }
+  });
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Payment</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+  font-family: Arial;
+  background: linear-gradient(to right,#7da7c7,#8fb3cf);
+}
+.card {
+  width: 420px;
+  margin: 60px auto;
+  background: #fff;
+  padding: 25px;
+  border-radius: 10px;
+}
+.option {
+  padding: 10px;
+  border: 1px solid #ccc;
+  margin: 8px 0;
+  cursor: pointer;
+}
+.active {
+  border: 2px solid blue;
+}
+input {
+  width: 100%;
+  padding: 10px;
+  margin: 5px 0;
+}
+button {
+  width: 100%;
+  padding: 12px;
+  background: #2f3e8f;
+  color: white;
+  border: none;
+  margin-top: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h3>Booking Summary</h3>
+<p>Slot: <span id="slot"></span></p>
+<p>Total: <b>$<span id="price"></span></b></p>
+
+<h3>Payment Method</h3>
+
+<div class="option active" onclick="selectPayment(this,'card')">Card</div>
+<div class="option" onclick="selectPayment(this,'upi')">UPI</div>
+<div class="option" onclick="selectPayment(this,'wallet')">Wallet</div>
+
+<div id="cardBox">
+<input placeholder="Card Number">
+<input placeholder="Expiry">
+<input placeholder="CVV">
+</div>
+
+<div id="upiBox" style="display:none">
+<input placeholder="UPI ID">
+</div>
+
+<div id="walletBox" style="display:none">
+<select>
+<option>Paytm</option>
+<option>PhonePe</option>
+<option>Google Pay</option>
+</select>
+</div>
+
+<button onclick="pay()">Pay & Confirm</button>
+
+</div>
+
+<script>
+document.getElementById("slot").innerText = localStorage.getItem("slot");
+document.getElementById("price").innerText = localStorage.getItem("price");
+
+function selectPayment(el,type){
+  document.querySelectorAll(".option").forEach(o=>o.classList.remove("active"));
+  el.classList.add("active");
+
+  document.getElementById("cardBox").style.display="none";
+  document.getElementById("upiBox").style.display="none";
+  document.getElementById("walletBox").style.display="none";
+
+  if(type==="card") document.getElementById("cardBox").style.display="block";
+  if(type==="upi") document.getElementById("upiBox").style.display="block";
+  if(type==="wallet") document.getElementById("walletBox").style.display="block";
+}
+
+function pay(){
+  setTimeout(()=>{
+    window.location.href="confirmation.html";
+  },1000);
+}
+</script>
+
+</body>
+</html>
